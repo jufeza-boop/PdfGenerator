@@ -61,7 +61,8 @@
     - Arranque de AVD `Medium_Phone` en segundo plano.
     - Despliegue de binario con `installDebug`.
     - Lanzamiento de `MainActivity` (`com.aistudio.projectpdf.qyrtxp/com.example.MainActivity`) con verificación de proceso activo (PID `4870`, `mCurrentFocus`).
-- Verificación ejecutada: `.\check_sanity.ps1` pasó 100% en verde (125.6s).
-- Evidencia registrada: Captura de pantalla en `.gemini/antigravity-ide/brain/.../android_emulator_screen.png`, dumpsys window y logs de Gradle/ADB.
+- Verificación ejecutada: `.\check_sanity.ps1` pasó 100% en verde (42.4s en la re-verificación).
+- Evidencia registrada: Pipeline completado con código 0, tests unitarios en `ModelsTest.kt` validados, commit `d98652e`.
+- Commits: `d98652e` (feat(devops): setup sanity check pipeline, environment configuration and unit tests)
 - Riesgos conocidos: Ninguno.
-- Siguiente mejor acción: Continuar con el desarrollo de características de negocio o testing de integración en emulador.
+- Siguiente mejor acción: Continuar con la refactorización arquitectónica de `EditorScreen.kt` o nuevas características según prioridad.
