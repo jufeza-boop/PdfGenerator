@@ -66,3 +66,26 @@
 - Commits: `d98652e` (feat(devops): setup sanity check pipeline, environment configuration and unit tests)
 - Riesgos conocidos: Ninguno.
 - Siguiente mejor acción: Continuar con la refactorización arquitectónica de `EditorScreen.kt` o nuevas características según prioridad.
+
+### Sesión 005
+
+- Fecha: 2026-10-20
+- Objetivo: Modularización arquitectónica de `EditorScreen.kt` (deuda técnica / descomposición de God Composable).
+- Completado:
+  - **Descomposición Modular de EditorScreen:** Reducido de 2.353 líneas a 395 líneas (orquestador reactivo limpio).
+  - **Submódulos Especializados Creados en `ui/screens/editor/`:**
+    - `EditorTopBar.kt` (252 líneas): TopAppBar, navegación, botones de undo/save, diálogo de guardado de plantilla y dropdown de exportación PDF.
+    - `EditorBottomBar.kt` (186 líneas): Entrada rápida de notas de texto, LazyRow con botones de bloque y botón pill PDF.
+    - `HeaderSettingsCard.kt` (465 líneas): Configuración expandible de cabecera de reporte y preview visual en vivo de tabla multicapa para PDF.
+    - `EditorVisitsTab.kt` (324 líneas): Pestaña de gestión de Visitas de Obra y Documentación/Controles, con tarjetas expandibles y chips de inserción rápida.
+    - `EditorVisitDialogs.kt` (204 líneas): Diálogos de creación (con selector de plantillas), edición y confirmación de borrado de visitas.
+    - `BlockItemView.kt` (266 líneas): Tarjeta de bloque adaptable a ancho medio o completo con controles de reordenación, alternancia de ancho y borrado.
+    - `BlockTypeRenderers.kt` (589 líneas): Renderizadores especializados y editores in-place para cada tipo de bloque (TEXT, TITLE, FOOTER, TABLE, CHECKLIST, CHECKLIST_TABLE, IMAGE, SIGNATURE).
+    - `EditorCommonComponents.kt` (134 líneas): Componentes comunes (`ToolbarButton`, `BlockActionIconButton`, `EmptyFilePlaceholder`, `PlatformLazyColumnWithScrollbar`).
+  - **Cumplimiento de Reglas:** Ningún archivo de UI excede el límite máximo de 600 líneas estipulado en `AGENTS.md`.
+  - **Compatibilidad 100% Preservada:** Firma pública de `ProjectEditorScreen` intacta, integración sin cambios requeridos en `ProjectApp.kt`.
+- Verificación ejecutada: `.\check_sanity.ps1` pasó 100% en VERDE (Linter: PASO en 112.3s, Compilación dual: PASO en 55.5s, Pruebas unitarias: PASO en 14s).
+- Evidencia registrada: Actualizado `feature_list.json` con `arch-001` en `passing`, métricas de líneas verificadas con PowerShell.
+- Commits: Pendiente de commit.
+- Riesgos conocidos: Ninguno.
+- Siguiente mejor acción: Realizar commit en Git y continuar con pruebas de integración o nuevas características.

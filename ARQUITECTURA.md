@@ -75,7 +75,15 @@
 | `ui/ProjectApp.kt` | View | Pantalla raíz, actúa como contenedor y orquestador |
 | `ui/navigation/AppNavigation.kt` | View | Enum de rutas (muy simple) |
 | `ui/screens/DashboardScreen.kt` | View | Pantalla de lista de proyectos |
-| `ui/screens/EditorScreen.kt` | View | Pantalla de edición de bloques (God Composable a refactorizar) |
+| `ui/screens/EditorScreen.kt` | View | Pantalla orquestadora de edición de bloques (< 400 líneas) |
+| `ui/screens/editor/EditorTopBar.kt` | View | Barra superior, acciones y diálogo de guardado como plantilla |
+| `ui/screens/editor/EditorBottomBar.kt` | View | Barra inferior con inserción rápida de notas y botones de bloques |
+| `ui/screens/editor/HeaderSettingsCard.kt` | View | Configuración expandible y preview multicapa en PDF |
+| `ui/screens/editor/EditorVisitsTab.kt` | View | Pestaña de gestión de visitas y controles con acordeón |
+| `ui/screens/editor/EditorVisitDialogs.kt` | View | Diálogos de creación, edición y confirmación de visitas |
+| `ui/screens/editor/BlockItemView.kt` | View | Tarjeta y cabecera adaptable de bloque |
+| `ui/screens/editor/BlockTypeRenderers.kt` | View | Renderizadores y editores específicos para cada BlockType |
+| `ui/screens/editor/EditorCommonComponents.kt` | View | Botones de barra, iconos de acción y scrollbars |
 | `ui/screens/PdfPreviewScreen.kt` | View | Pantalla de previsualización de PDF |
 | `ui/screens/TemplateManagementScreen.kt`| View | Gestión de plantillas de informe |
 | `ui/BlockEditorForms.kt` | View | Formularios reutilizables para edición de bloques |
@@ -200,8 +208,8 @@ Composable recompone con nuevo estado
 ### Problema 2 — Duplicación crítica: Acceso a disco y Workspace (SOLUCIONADO)
 *   **Resolución:** Unificado a través de `WorkspaceManager.kt` y `WorkspaceAccessor.kt`. Cada plataforma implementa su propia I/O física de archivos.
 
-### Problema 3 — `ProjectApp.kt` y `EditorScreen.kt` como God Composables (PENDIENTE)
-*   **Estado:** `ProjectApp.kt` fue dividido, pero el problema persiste severamente en `EditorScreen.kt` que supera los 126 KB (>3,500 líneas). Su refactorización es prioritaria para cumplir las reglas de tamaño (máximo 600 líneas).
+### Problema 3 — `ProjectApp.kt` y `EditorScreen.kt` como God Composables (SOLUCIONADO)
+*   **Resolución:** `ProjectApp.kt` fue dividido en pantallas individuales, y `EditorScreen.kt` (que tenía 2.353 líneas) fue completamente descompuesto en un paquete modular `ui/screens/editor/` compuesto por 8 submódulos especializados (`EditorTopBar`, `EditorBottomBar`, `HeaderSettingsCard`, `EditorVisitsTab`, `EditorVisitDialogs`, `BlockItemView`, `BlockTypeRenderers`, `EditorCommonComponents`). Todos los archivos cumplen estrictamente la regla de límite máximo de 600 líneas (todos <= 589 líneas).
 
 ### Problema 4 — `ProjectViewModel` hace demasiado (SOLUCIONADO)
 *   **Resolución:** Se delegó la creación de proyectos y visitas utilizando plantillas a [ProjectRepository.kt](file:///c:/Users/jufez/Desktop/desarrolloIA/PdfGenerator/composeApp/src/commonMain/kotlin/com/example/data/ProjectRepository.kt). Se eliminó Moshi del ViewModel, delegando la serialización de metadatos al orquestador de sincronización.
@@ -214,8 +222,8 @@ Se han completado e integrado con éxito las 5 tareas de refactorización descri
 1. ** ViewModel & Repository:** Aislamiento del dominio, eliminación de dependencias de serialización en el VM, y delegación de fábricas de plantillas al repositorio.
 2. ** Generación de PDF:** Extracción del motor de maquetación platform-agnostic.
 3. ** Workspace y Almacenamiento:** Abstracción del sistema de archivos mediante `WorkspaceManager` y persistencia en JSON local en `JsonProjectStore`.
-4. ** Modularización de UI:** Pendiente de finalizar (necesaria refactorización urgente de `EditorScreen.kt` que aún es un God Composable).
-5. ** Verificación y Compilación:** Solución de inconsistencias de tipos y anotaciones de ciclo de vida (`@Composable` y `@OptIn`). Las compilaciones para Android y Desktop completaron con éxito.
+4. ** Modularización de UI:** Finalizada al 100%. `EditorScreen.kt` descompuesto en submódulos especializados sin pantallas ni composables que excedan las 600 líneas.
+5. ** Verificación y Compilación:** Solución de inconsistencias de tipos y anotaciones de ciclo de vida (`@Composable` y `@OptIn`). Las compilaciones para Android y Desktop y pruebas unitarias completaron con éxito en verde.
 
 ---
 

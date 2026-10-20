@@ -38,6 +38,19 @@
         "expected_result": "Pipeline en VERDE con linter, build y tests unitarios en código 0."
       },
       "evidence": "check_sanity.ps1 completó en 125.6s con 0 errores y despliegue exitoso en emulador Android Medium_Phone (PID 4870)."
+    },
+    {
+      "id": "arch-001",
+      "priority": 3,
+      "area": "arquitectura",
+      "title": "Modularización de EditorScreen.kt",
+      "user_visible_behavior": "El editor de bloques de informe se desacopla en submódulos legibles y testeables (<=600 líneas por archivo) preservando funcionalidad y UX intactas.",
+      "status": "passing",
+      "verification": {
+        "command": ".\\check_sanity.ps1",
+        "expected_result": "Pipeline en VERDE con linter, build y tests unitarios en código 0, y ningún archivo nuevo superando 600 líneas."
+      },
+      "evidence": "EditorScreen.kt reducido de 2.353 a 395 líneas. Creados 7 submódulos en screens/editor/ (todos <= 589 líneas). check_sanity.ps1 pasó 100% en verde (181.9s)."
     }
   ]
 }
