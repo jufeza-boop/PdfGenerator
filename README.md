@@ -68,6 +68,18 @@ El proyecto sigue una arquitectura **MVVM (Model-View-ViewModel)** dentro de un 
     ./gradlew :composeApp:packageMsi
     ```
 
+### 🧪 Verificación y DevOps (Harness)
+*   **Configurar variables de entorno y PATH local**:
+    ```powershell
+    .\setup_env.ps1
+    ```
+*   **Pipeline de verificación de sanidad (Linter + Build + Tests)**:
+    ```powershell
+    .\check_sanity.ps1     # En Windows PowerShell
+    ./check_sanity.sh      # En entornos Bash / CI
+    ```
+    Este script valida en secuencia: Android Lint (`lintDebug`), compilación dual Desktop/Android y suite de pruebas unitarias (`testDebugUnitTest`), retornando código `0` en verde o reporte de fallos.
+
 ## 📸 Capturas de Pantalla
 
 ![Dashboard de Proyectos](./landing-page/public/imagenesApp/dashboard.png)

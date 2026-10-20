@@ -46,3 +46,22 @@
 - Commits: N/A
 - Riesgos conocidos: Ninguno. Se mantuvo compatibilidad del JSON y sistema tolerante a fallos en Android usando Storage Access Framework (SAF).
 - Siguiente mejor acción: Solicitar al usuario que pruebe y valide la implementación en su entorno de escritorio/Android.
+
+### Sesión 004
+
+- Fecha: 2026-10-20
+- Objetivo: Auditoría DevOps y configuración de entorno ejecutable local (Linter, Build, Tests y Emulación Android/Desktop).
+- Completado:
+  - **Auditoría del Entorno:** Verificados JDK (Java 26.0.1 con target JVM 24 fallback de Kotlin), Android SDK (API 36, build-tools 36/37, cmdline-tools y platform-tools), Compose Desktop y emulador AVD `Medium_Phone`.
+  - **Harness DevOps Creado:**
+    - `setup_env.ps1`: Configura dinámicamente `ANDROID_HOME`, `ANDROID_SDK_ROOT` y añade al `PATH` adb, emulator y cmdline-tools.
+    - `check_sanity.ps1` y `check_sanity.sh`: Pipeline unificado en 3 fases: (1) Análisis estático (`lintDebug`), (2) Compilación dual (`compileKotlinDesktop` + `assembleDebug`), (3) Pruebas unitarias (`testDebugUnitTest`). Devuelve código 0 o reporte de error detallado.
+    - Suite de pruebas unitarias comunes agregada en `commonTest` (`ModelsTest.kt`).
+  - **Prueba en Emulador Android:**
+    - Arranque de AVD `Medium_Phone` en segundo plano.
+    - Despliegue de binario con `installDebug`.
+    - Lanzamiento de `MainActivity` (`com.aistudio.projectpdf.qyrtxp/com.example.MainActivity`) con verificación de proceso activo (PID `4870`, `mCurrentFocus`).
+- Verificación ejecutada: `.\check_sanity.ps1` pasó 100% en verde (125.6s).
+- Evidencia registrada: Captura de pantalla en `.gemini/antigravity-ide/brain/.../android_emulator_screen.png`, dumpsys window y logs de Gradle/ADB.
+- Riesgos conocidos: Ninguno.
+- Siguiente mejor acción: Continuar con el desarrollo de características de negocio o testing de integración en emulador.
