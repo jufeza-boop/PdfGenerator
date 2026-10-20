@@ -86,6 +86,6 @@
   - **Compatibilidad 100% Preservada:** Firma pública de `ProjectEditorScreen` intacta, integración sin cambios requeridos en `ProjectApp.kt`.
 - Verificación ejecutada: `.\check_sanity.ps1` pasó 100% en VERDE (Linter: PASO en 112.3s, Compilación dual: PASO en 55.5s, Pruebas unitarias: PASO en 14s).
 - Evidencia registrada: Actualizado `feature_list.json` con `arch-001` en `passing`, métricas de líneas verificadas con PowerShell.
-- Commits: Pendiente de commit.
+- Commits: `2708cf9` (refactor(ui): modularize EditorScreen into focused subcomponents under 600 lines)
 - Riesgos conocidos: Ninguno.
 - Siguiente mejor acción: Realizar commit en Git y continuar con pruebas de integración o nuevas características.
