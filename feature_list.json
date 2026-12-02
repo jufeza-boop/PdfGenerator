@@ -51,6 +51,45 @@
         "expected_result": "Pipeline en VERDE con linter, build y tests unitarios en código 0, y ningún archivo nuevo superando 600 líneas."
       },
       "evidence": "EditorScreen.kt reducido de 2.353 a 395 líneas. Creados 7 submódulos en screens/editor/ (todos <= 589 líneas). check_sanity.ps1 pasó 100% en verde (181.9s)."
+    },
+    {
+      "id": "feat-import-projects",
+      "priority": 4,
+      "area": "almacenamiento",
+      "title": "Recuperación de manifest.json e Importación de Proyectos estilo Eclipse",
+      "user_visible_behavior": "Si manifest.json se pierde o corrompe, se recupera automáticamente desde backup o subcarpetas; además el usuario dispone de un diálogo 'Importar Proyectos' para escanear cualquier carpeta, ver proyectos detectados vs existentes y añadir los nuevos al workspace.",
+      "status": "passing",
+      "verification": {
+        "command": ".\\check_sanity.ps1",
+        "expected_result": "Pipeline en VERDE con linter, build y tests unitarios (incluyendo JsonProjectStoreImportTest) en código 0."
+      },
+      "evidence": "Implementado en JsonProjectStore, WorkspaceManager (Desktop/Android), ProjectRepository, ProjectViewModel, DashboardScreen e ImportProjectsDialog. check_sanity.ps1 pasó 100% en verde (175.6s)."
+    },
+    {
+      "id": "feat-recycle-bin",
+      "priority": 5,
+      "area": "almacenamiento",
+      "title": "Papelera de Reciclaje proyecto por proyecto",
+      "user_visible_behavior": "Al eliminar un proyecto se mueve a la papelera (trash.json) conservando sus archivos. El usuario puede abrir la papelera desde el Dashboard para recuperar proyectos al manifest normal o eliminarlos definitivamente uno por uno, sin borrado periódico ni vaciado masivo.",
+      "status": "passing",
+      "verification": {
+        "command": ".\\check_sanity.ps1",
+        "expected_result": "Pipeline en VERDE con linter, build y tests unitarios (incluyendo JsonProjectStoreTrashTest) en código 0."
+      },
+      "evidence": "Implementado en Models.kt, JsonProjectStore.kt, ProjectRepository.kt, ProjectViewModel.kt, TrashDialog.kt, DashboardScreen.kt y ProjectApp.kt. check_sanity.ps1 pasó 100% en verde (139.8s)."
+    },
+    {
+      "id": "feat-visit-sort-and-date",
+      "priority": 6,
+      "area": "visitas",
+      "title": "Ordenación ascendente/descendente y edición de fecha/hora en visitas",
+      "user_visible_behavior": "El usuario puede ordenar las visitas de forma ascendente o descendente por fecha o por nombre en la pestaña de Visitas/Controles, y modificar la fecha (DatePicker) y hora (HH:mm) tanto al crear como al editar una visita.",
+      "status": "passing",
+      "verification": {
+        "command": ".\\check_sanity.ps1",
+        "expected_result": "Pipeline en VERDE con linter, build y tests unitarios en código 0."
+      },
+      "evidence": "Implementado en EditorVisitsTab.kt, EditorVisitDialogs.kt, EditorScreen.kt y ProjectApp.kt. check_sanity.ps1 pasó 100% en verde (155.1s)."
     }
   ]
 }

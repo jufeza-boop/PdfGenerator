@@ -25,6 +25,13 @@ class ProjectViewModel(
             initialValue = emptyList()
         )
 
+    val trashedProjects: StateFlow<List<TrashEntry>> = repository.trashedProjects
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
     val customTemplates: StateFlow<List<CustomTemplateData>> = repository.customTemplates
         .stateIn(
             scope = viewModelScope,
@@ -617,6 +624,61 @@ class ProjectViewModel(
     fun deleteCustomTemplate(uuid: String) {
         viewModelScope.launch {
             store.deleteCustomTemplate(uuid)
+        }
+    }
+
+    // --- Importación de proyectos (estilo Eclipse) ---
+    private val _importScanResults = MutableStateFlow<List<DetectedImportProject>>(emptyList())
+    val importScanResults: StateFlow<List<DetectedImportProject>> = _importScanResults.asStateFlow()
+
+    private val _isScanningImport = MutableStateFlow(false)
+    val isScanningImport: StateFlow<Boolean> = _isScanningImport.asStateFlow()
+
+    private val _isImporting = MutableStateFlow(false)
+    val isImporting: StateFlow<Boolean> = _isImporting.asStateFlow()
+
+    private val _importSourceUri = MutableStateFlow<String?>(null)
+    val importSourceUri: StateFlow<String?> = _importSourceUri.asStateFlow()
+
+    fun getCurrentWorkspaceUri(): String? = workspaceManager.getWorkspaceUri()
+
+    fun scanImportFolder(sourceUri: String? = null) {
+        _importSourceUri.value = sourceUri
+        viewModelScope.launch {
+            _isScanningImport.value = true
+            _importScanResults.value = repository.scanFolderForProjects(sourceUri)
+            _isScanningImport.value = false
+        }
+    }
+
+    fun importSelectedProjects(selected: List<DetectedImportProject>, onCompleted: (Int) -> Unit) {
+        viewModelScope.launch {
+            _isImporting.value = true
+            val count = repository.importProjects(_importSourceUri.value, selected)
+            _isImporting.value = false
+            onCompleted(count)
+        }
+    }
+
+    fun clearImportState() {
+        _importScanResults.value = emptyList()
+        _importSourceUri.value = null
+        _isScanningImport.value = false
+        _isImporting.value = false
+    }
+
+    // --- Papelera de reciclaje ---
+    fun restoreFromTrash(uuid: String, onRestored: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            val restored = repository.restoreFromTrash(uuid)
+            onRestored(restored)
+        }
+    }
+
+    fun permanentlyDeleteFromTrash(uuid: String, onDeleted: () -> Unit = {}) {
+        viewModelScope.launch {
+            repository.permanentlyDeleteFromTrash(uuid)
+            onDeleted()
         }
     }
 }

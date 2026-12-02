@@ -73,6 +73,8 @@
 | `ui/PlatformUtils.kt` | Interface | Contrato para utilidades de plataforma |
 | `viewmodel/ProjectViewModel.kt` | ViewModel | Gestión de estado central |
 | `ui/ProjectApp.kt` | View | Pantalla raíz, actúa como contenedor y orquestador |
+| `ui/ImportProjectsDialog.kt` | View | Diálogo estilo Eclipse para escanear carpetas e importar proyectos al workspace |
+| `ui/TrashDialog.kt` | View | Papelera de reciclaje para recuperar o eliminar definitivamente proyectos uno a uno |
 | `ui/navigation/AppNavigation.kt` | View | Enum de rutas (muy simple) |
 | `ui/screens/DashboardScreen.kt` | View | Pantalla de lista de proyectos |
 | `ui/screens/EditorScreen.kt` | View | Pantalla orquestadora de edición de bloques (< 400 líneas) |

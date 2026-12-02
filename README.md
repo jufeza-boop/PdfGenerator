@@ -5,7 +5,7 @@ Aplicación multiplataforma (Android/Windows) para la gestión de visitas a obra
 ## 🚀 Características Implementadas
 
 *   **Gestión Multi-Proyecto**: Creación y persistencia local de proyectos de construcción con metadatos personalizados (empresa, cargo, título del informe).
-*   **Sistema de Visitas**: Registro cronológico de visitas por proyecto, incluyendo notas de reunión e incidencias.
+*   **Sistema de Visitas**: Registro cronológico de visitas por proyecto, incluyendo notas de reunión e incidencias, con ordenación ascendente o descendente por fecha o nombre y edición de fecha/hora tanto al crear como al editar.
 *   **Editor de Bloques Dinámico**: Sistema de construcción de informes mediante bloques modulares con formularios visuales:
     *   **Texto**: Campos de texto libre con soporte multi-línea.
     *   **Títulos y Pies de página**: Estructuración visual de secciones.
@@ -18,7 +18,7 @@ Aplicación multiplataforma (Android/Windows) para la gestión de visitas a obra
     *   Motor de maquetación unificado (`PdfLayoutEngine`) en `commonMain` para garantizar paridad visual absoluta.
     *   Adaptadores de renderizado nativo: `android.graphics.pdf` en Android y `OpenPDF` en Windows.
     *   Incluye numeración de páginas, cabeceras corporativas encuadradas y estilos técnicos profesionales (negro sobre blanco).
-*   **Gestión de Archivos**: Sistema de acceso a archivos y carpetas completamente centralizado en `commonMain` usando `WorkspaceManager` y `WorkspaceAccessor`.
+*   **Gestión de Archivos, Importación y Papelera de Reciclaje**: Sistema de acceso a archivos y carpetas completamente centralizado en `commonMain` usando `WorkspaceManager` y `WorkspaceAccessor`, con recuperación automática de `manifest.json`, diálogo de importación de proyectos estilo Eclipse (`ImportProjectsDialog`) y papelera de reciclaje (`TrashDialog` / `trash.json`) para recuperar o borrar definitivamente proyectos uno a uno.
 
 
 

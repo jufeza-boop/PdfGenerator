@@ -29,6 +29,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+enum class VisitSortField {
+    DATE,
+    NAME
+}
+
 @Composable
 fun EditorVisitsTab(
     project: ProjectData,
@@ -48,7 +53,19 @@ fun EditorVisitsTab(
     renderSingleBlock: @Composable (BlockData) -> Unit
 ) {
     val currentCategory = if (activeTab == 1) "VISIT" else "DOCUMENTATION"
-    val filteredVisits = project.visits.filter { it.category == currentCategory }
+    var sortField by remember { mutableStateOf(VisitSortField.DATE) }
+    var sortAscending by remember { mutableStateOf(true) }
+    val filteredVisits = remember(project.visits, currentCategory, sortField, sortAscending) {
+        val byCategory = project.visits.filter { it.category == currentCategory }
+        when (sortField) {
+            VisitSortField.DATE -> if (sortAscending) byCategory.sortedBy { it.date } else byCategory.sortedByDescending { it.date }
+            VisitSortField.NAME -> if (sortAscending) {
+                byCategory.sortedBy { it.title.lowercase(Locale.getDefault()) }
+            } else {
+                byCategory.sortedByDescending { it.title.lowercase(Locale.getDefault()) }
+            }
+        }
+    }
     val buttonText = if (activeTab == 1) "Añadir Nueva Visita" else "Añadir Nuevo Control"
     val emptyTextTitle = if (activeTab == 1) "Aún no hay visitas registradas" else "Aún no hay controles registrados"
     val emptyTextDesc = if (activeTab == 1) "Cada visita guardará sus propios bloques, fotos, firmas e informes." else "Cada control guardará sus propios bloques, fotos y documentación."
@@ -73,6 +90,49 @@ fun EditorVisitsTab(
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(buttonText)
+            }
+
+            if (filteredVisits.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Ordenar:",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FilterChip(
+                        selected = sortField == VisitSortField.DATE,
+                        onClick = {
+                            if (sortField == VisitSortField.DATE) sortAscending = !sortAscending
+                            else sortField = VisitSortField.DATE
+                        },
+                        label = { Text("Fecha", fontSize = 12.sp) },
+                        leadingIcon = if (sortField == VisitSortField.DATE) {
+                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                        } else null
+                    )
+                    FilterChip(
+                        selected = sortField == VisitSortField.NAME,
+                        onClick = {
+                            if (sortField == VisitSortField.NAME) sortAscending = !sortAscending
+                            else sortField = VisitSortField.NAME
+                        },
+                        label = { Text("Nombre", fontSize = 12.sp) },
+                        leadingIcon = if (sortField == VisitSortField.NAME) {
+                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                        } else null
+                    )
+                    AssistChip(
+                        onClick = { sortAscending = !sortAscending },
+                        label = { Text(if (sortAscending) "↑ Ascendente" else "↓ Descendente", fontSize = 12.sp) }
+                    )
+                }
             }
 
             if (filteredVisits.isEmpty()) {

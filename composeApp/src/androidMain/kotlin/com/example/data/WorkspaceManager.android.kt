@@ -14,15 +14,23 @@ actual class WorkspaceManager(private val context: Context) {
     actual fun saveWorkspaceUri(uri: String) {
         prefs.edit().putString("workspace_uri", uri).apply()
     }
+
+    actual fun getWorkspaceUri(): String? {
+        return prefs.getString("workspace_uri", null)
+    }
     
     actual fun getAccessor(): WorkspaceAccessor? {
         val uriStr = prefs.getString("workspace_uri", null) ?: return null
-        val uri = try {
-            Uri.parse(uriStr)
+        return getAccessorForUri(uriStr)
+    }
+
+    actual fun getAccessorForUri(uri: String): WorkspaceAccessor? {
+        val parsedUri = try {
+            Uri.parse(uri)
         } catch (e: Exception) {
             return null
         }
-        val rootDoc = DocumentFile.fromTreeUri(context, uri) ?: return null
+        val rootDoc = DocumentFile.fromTreeUri(context, parsedUri) ?: return null
         if (!rootDoc.exists() || !rootDoc.canRead() || !rootDoc.canWrite()) return null
         
         return AndroidWorkspaceAccessor(context, rootDoc)
@@ -129,6 +137,13 @@ class AndroidWorkspaceAccessor(
         if (!doc.isDirectory) return@withContext emptyList()
         
         doc.listFiles().filter { it.isDirectory }.mapNotNull { it.name }
+    }
+
+    override suspend fun listFiles(relativePath: String): List<String> = withContext(Dispatchers.IO) {
+        val doc = getDoc(relativePath, createParents = false) ?: return@withContext emptyList()
+        if (!doc.isDirectory) return@withContext emptyList()
+
+        doc.listFiles().filter { it.isFile }.mapNotNull { it.name }
     }
 
     override suspend fun writeBytes(relativePath: String, data: ByteArray) = withContext(Dispatchers.IO) {

@@ -89,3 +89,21 @@
 - Commits: `2708cf9` (refactor(ui): modularize EditorScreen into focused subcomponents under 600 lines)
 - Riesgos conocidos: Ninguno.
 - Siguiente mejor acción: Realizar commit en Git y continuar con pruebas de integración o nuevas características.
+
+### Sesión 006
+
+- Fecha: 2026-12-02
+- Objetivo: Recuperación ante pérdida de `manifest.json` e implementación de importación de proyectos estilo Eclipse.
+- Completado:
+  - **Resiliencia de `manifest.json`:** `JsonProjectStore.initialize()` ahora intenta recuperar desde `manifest.json.bak` y, si falta o está vacío/corrupto, reconstruye automáticamente las referencias ejecutando `syncFolders()`.
+  - **Soporte Multi-Carpeta en `WorkspaceManager` / `WorkspaceAccessor`:** Añadidos `listFiles()`, `getWorkspaceUri()` y `getAccessorForUri()` en `commonMain`, `desktopMain` y `androidMain`.
+  - **Escaneo e Importación estilo Eclipse:** Añadidos `DetectedImportProject`, `scanFolderForProjects()` e `importProjects()` en `JsonProjectStore` (con copia recursiva de archivos multimedia al importar desde carpetas externas y detección de proyectos ya existentes en el workspace).
+  - **UI:** Creado `ImportProjectsDialog.kt` y conectado en `DashboardScreen.kt` (botón en TopAppBar y en estado vacío) y `ProjectApp.kt` / `ProjectViewModel.kt`.
+  - **Tests:** Añadido `JsonProjectStoreImportTest.kt` en `commonTest` cubriendo recuperación tras borrado de `manifest.json` e importación desde carpeta externa sin duplicar existentes.
+  - **Papelera de Reciclaje:** Implementados `TrashEntry`/`TrashData` en `Models.kt`, persistencia en `trash.json` en `JsonProjectStore.kt` (excluyendo proyectos en papelera de `syncFolders()` y `scanFolderForProjects()`), `restoreFromTrash()` y `permanentlyDeleteFromTrash()` sin vaciado masivo ni borrado periódico, `TrashDialog.kt` y acceso con badge en `DashboardScreen.kt`. Añadido `JsonProjectStoreTrashTest.kt`.
+  - **Visitas (Ordenación y Fecha):** Añadida ordenación ascendente (`VisitSortOrder.DATE_ASC` y `VisitSortOrder.NAME_ASC`) en `EditorVisitsTab.kt` y selector de fecha (`DatePickerDialog`) + hora (`HH:mm`) reutilizable (`VisitDateTimeField`) en `EditorVisitDialogs.kt` para crear y editar visitas.
+- Verificación ejecutada: `.\check_sanity.ps1` pasó 100% en VERDE (Linter: 76.9 s, Build dual: 63.9 s, Pruebas unitarias: 14.2 s; total 155.1 s).
+- Evidencia registrada: Actualizados `feature_list.json` (`feat-import-projects`, `feat-recycle-bin` y `feat-visit-sort-and-date` en `passing`), `README.md` y `ARQUITECTURA.md`.
+- Commits: Pendiente de commit por el usuario.
+- Riesgos conocidos: Ninguno.
+- Siguiente mejor acción: Validar visualmente en Desktop/Android el flujo de importación y papelera de reciclaje, y realizar commit.

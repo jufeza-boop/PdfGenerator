@@ -12,10 +12,18 @@ actual class WorkspaceManager {
     actual fun saveWorkspaceUri(uri: String) {
         prefs.put("workspace_path", uri)
     }
+
+    actual fun getWorkspaceUri(): String? {
+        return prefs.get("workspace_path", null)
+    }
     
     actual fun getAccessor(): WorkspaceAccessor? {
         val path = prefs.get("workspace_path", null) ?: return null
-        val rootDir = File(path)
+        return getAccessorForUri(path)
+    }
+
+    actual fun getAccessorForUri(uri: String): WorkspaceAccessor? {
+        val rootDir = File(uri)
         if (!rootDir.exists()) {
             rootDir.mkdirs()
         }
@@ -90,6 +98,12 @@ class DesktopWorkspaceAccessor(private val rootDir: File) : WorkspaceAccessor {
         val dir = getFile(relativePath)
         if (!dir.exists() || !dir.isDirectory) return@withContext emptyList()
         dir.listFiles()?.filter { it.isDirectory }?.map { it.name } ?: emptyList()
+    }
+
+    override suspend fun listFiles(relativePath: String): List<String> = withContext(Dispatchers.IO) {
+        val dir = getFile(relativePath)
+        if (!dir.exists() || !dir.isDirectory) return@withContext emptyList()
+        dir.listFiles()?.filter { it.isFile }?.map { it.name } ?: emptyList()
     }
 
     override suspend fun writeBytes(relativePath: String, data: ByteArray) = withContext(Dispatchers.IO) {

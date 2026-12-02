@@ -36,7 +36,10 @@ fun DashboardScreen(
     onDeleteProject: (String) -> Unit,
     onSyncClick: () -> Unit,
     onRunSync: () -> Unit,
-    onManageTemplatesClick: () -> Unit
+    onManageTemplatesClick: () -> Unit,
+    onImportProjectsClick: () -> Unit = {},
+    trashedCount: Int = 0,
+    onTrashClick: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -54,6 +57,36 @@ fun DashboardScreen(
                         }
                     },
                     actions = {
+                        IconButton(
+                            onClick = onTrashClick,
+                            modifier = Modifier.testTag("trash_button")
+                        ) {
+                            BadgedBox(
+                                badge = {
+                                    if (trashedCount > 0) {
+                                        Badge { Text(trashedCount.toString()) }
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.DeleteOutline,
+                                    contentDescription = "Papelera de Reciclaje",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = onImportProjectsClick,
+                            modifier = Modifier.testTag("import_projects_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.DriveFolderUpload,
+                                contentDescription = "Importar Proyectos",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                         IconButton(
                             onClick = onManageTemplatesClick,
                             modifier = Modifier.testTag("manage_templates_button")
@@ -147,6 +180,16 @@ fun DashboardScreen(
                             color = MaterialTheme.colorScheme.outline,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        OutlinedButton(onClick = onImportProjectsClick) {
+                            Icon(
+                                imageVector = Icons.Default.DriveFolderUpload,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Importar proyectos existentes")
+                        }
                     }
                 } else {
                     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -257,8 +300,8 @@ fun ProjectGridCard(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Eliminar Proyecto") },
-            text = { Text("¿Estás seguro de que deseas eliminar '${item.name}'? Todos los archivos y firmas locales asociados se borrarán permanentemente.") },
+            title = { Text("Mover a la Papelera") },
+            text = { Text("¿Deseas mover '${item.name}' a la papelera de reciclaje? Podrás recuperarlo o eliminarlo definitivamente desde allí.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -267,7 +310,7 @@ fun ProjectGridCard(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Eliminar")
+                    Text("Mover a la papelera")
                 }
             },
             dismissButton = {

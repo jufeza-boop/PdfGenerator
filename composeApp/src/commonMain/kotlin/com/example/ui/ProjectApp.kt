@@ -120,6 +120,7 @@ fun ProjectApp(
 ) {
     val platformUtils = getPlatformUtils()
     val allProjects by viewModel.projectSummaries.collectAsStateWithLifecycle()
+    val trashedProjects by viewModel.trashedProjects.collectAsStateWithLifecycle()
     val selectedProjectId by viewModel.selectedProjectId.collectAsStateWithLifecycle()
     val selectedProject by viewModel.selectedProject.collectAsStateWithLifecycle()
     val draftBlocks by viewModel.draftBlocks.collectAsStateWithLifecycle()
@@ -130,6 +131,8 @@ fun ProjectApp(
     val showTemplateManagement by viewModel.showTemplateManagement.collectAsStateWithLifecycle()
     val isLoadingProjects by viewModel.isLoadingProjects.collectAsStateWithLifecycle()
     var showCreateDialog by remember { mutableStateOf(false) }
+    var showImportDialog by remember { mutableStateOf(false) }
+    var showTrashDialog by remember { mutableStateOf(false) }
     var showSignatureDialog by remember { mutableStateOf(false) }
     var activeSignatureBlockForDrawing by remember { mutableStateOf<BlockData?>(null) }
     var activeSignatureVisitId by remember { mutableStateOf<String?>(null) }
@@ -198,7 +201,10 @@ fun ProjectApp(
                         onDeleteProject = { project -> viewModel.deleteProject(project) },
                         onSyncClick = { showFolderSelector = true },
                         onRunSync = { /* No-op */ },
-                        onManageTemplatesClick = { viewModel.setShowTemplateManagement(true) }
+                        onManageTemplatesClick = { viewModel.setShowTemplateManagement(true) },
+                        onImportProjectsClick = { showImportDialog = true },
+                        trashedCount = trashedProjects.size,
+                        onTrashClick = { showTrashDialog = true }
                     )
                 }
                 AppScreen.Editor -> {
@@ -233,7 +239,7 @@ fun ProjectApp(
                             onAddTableBlock = { visitId -> viewModel.addTableBlock(visitId) },
                             onAddChecklistBlock = { visitId -> viewModel.addChecklistBlock(visitId) },
                             onAddChecklistTableBlock = { visitId -> viewModel.addChecklistTableBlock(visitId) },
-                            onAddVisit = { title, notes, templateType, category -> viewModel.createVisit(title, notes, templateType, System.currentTimeMillis(), category) },
+                            onAddVisit = { title, notes, templateType, category, date -> viewModel.createVisit(title, notes, templateType, date, category) },
                             onDeleteVisit = { visit -> viewModel.deleteVisit(visit) },
                             onUpdateVisit = { visit -> viewModel.updateVisit(visit) },
                             onExportSingleVisit = { visitId -> viewModel.exportPdf(exportMode = PdfExportMode.SINGLE_VISIT, singleVisitId = visitId) },
@@ -284,6 +290,52 @@ fun ProjectApp(
                     }
                     showCreateDialog = false
                 }
+            )
+        }
+
+        if (showImportDialog) {
+            val importScanResults by viewModel.importScanResults.collectAsStateWithLifecycle()
+            val isScanningImport by viewModel.isScanningImport.collectAsStateWithLifecycle()
+            val isImporting by viewModel.isImporting.collectAsStateWithLifecycle()
+            val importSourceUri by viewModel.importSourceUri.collectAsStateWithLifecycle()
+
+            ImportProjectsDialog(
+                currentWorkspaceUri = viewModel.getCurrentWorkspaceUri(),
+                sourceUri = importSourceUri,
+                scanResults = importScanResults,
+                isScanning = isScanningImport,
+                isImporting = isImporting,
+                onScanFolder = { uri -> viewModel.scanImportFolder(uri) },
+                onImportSelected = { selected ->
+                    viewModel.importSelectedProjects(selected) { count ->
+                        viewModel.clearImportState()
+                        showImportDialog = false
+                        val msg = if (count == 1) "1 proyecto importado al workspace."
+                        else "$count proyectos importados al workspace."
+                        platformUtils.showToast(msg)
+                    }
+                },
+                onDismiss = {
+                    viewModel.clearImportState()
+                    showImportDialog = false
+                }
+            )
+        }
+
+        if (showTrashDialog) {
+            TrashDialog(
+                trashedProjects = trashedProjects,
+                onRestore = { entry ->
+                    viewModel.restoreFromTrash(entry.uuid) { ok ->
+                        if (ok) platformUtils.showToast("'${entry.name}' recuperado al workspace.")
+                    }
+                },
+                onPermanentlyDelete = { entry ->
+                    viewModel.permanentlyDeleteFromTrash(entry.uuid) {
+                        platformUtils.showToast("'${entry.name}' eliminado definitivamente.")
+                    }
+                },
+                onDismiss = { showTrashDialog = false }
             )
         }
 

@@ -44,7 +44,7 @@ fun ProjectEditorScreen(
     onAddTableBlock: (String?) -> Unit,
     onAddChecklistBlock: (String?) -> Unit,
     onAddChecklistTableBlock: (String?) -> Unit,
-    onAddVisit: (String, String, String, String) -> Unit,
+    onAddVisit: (String, String, String, String, Long) -> Unit,
     onDeleteVisit: (VisitData) -> Unit,
     onUpdateVisit: (VisitData) -> Unit,
     onExportSingleVisit: (String) -> Unit,
@@ -367,8 +367,8 @@ fun ProjectEditorScreen(
                 activeTab = activeTab,
                 customTemplates = customTemplates,
                 onDismiss = { showCreateVisitDialog = false },
-                onConfirm = { title, notes, template, category ->
-                    onAddVisit(title, notes, template, category)
+                onConfirm = { title, notes, template, category, date ->
+                    onAddVisit(title, notes, template, category, date)
                     showCreateVisitDialog = false
                 }
             )

@@ -6,9 +6,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -16,6 +18,116 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.CustomTemplateData
 import com.example.data.VisitData
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Selector reutilizable de fecha (DatePicker Material 3) y hora (HH:mm) para visitas.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun VisitDateTimeField(
+    dateMillis: Long,
+    onDateChange: (Long) -> Unit
+) {
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    val formattedDate = remember(dateMillis) {
+        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(dateMillis))
+    }
+    var timeText by remember(dateMillis) {
+        mutableStateOf(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(dateMillis)))
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        OutlinedButton(
+            onClick = { showDatePicker = true },
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
+        ) {
+            Icon(Icons.Default.CalendarToday, contentDescription = "Seleccionar fecha", modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Fecha: $formattedDate", fontSize = 13.sp)
+        }
+
+        OutlinedTextField(
+            value = timeText,
+            onValueChange = { input ->
+                val filtered = input.filter { it.isDigit() || it == ':' }.take(5)
+                timeText = filtered
+                val parts = filtered.split(":")
+                if (parts.size == 2) {
+                    val h = parts[0].toIntOrNull()
+                    val m = parts[1].toIntOrNull()
+                    if (h != null && m != null && h in 0..23 && m in 0..59) {
+                        val cal = Calendar.getInstance().apply {
+                            timeInMillis = dateMillis
+                            set(Calendar.HOUR_OF_DAY, h)
+                            set(Calendar.MINUTE, m)
+                            set(Calendar.SECOND, 0)
+                            set(Calendar.MILLISECOND, 0)
+                        }
+                        onDateChange(cal.timeInMillis)
+                    }
+                }
+            },
+            label = { Text("Hora") },
+            placeholder = { Text("HH:mm") },
+            singleLine = true,
+            modifier = Modifier.width(96.dp)
+        )
+    }
+
+    if (showDatePicker) {
+        val initialUtcMillis = remember(dateMillis) {
+            val localCal = Calendar.getInstance().apply { timeInMillis = dateMillis }
+            Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                clear()
+                set(localCal.get(Calendar.YEAR), localCal.get(Calendar.MONTH), localCal.get(Calendar.DAY_OF_MONTH))
+            }.timeInMillis
+        }
+        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialUtcMillis)
+
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { utcMillis ->
+                            val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                                timeInMillis = utcMillis
+                            }
+                            val localCal = Calendar.getInstance().apply {
+                                timeInMillis = dateMillis
+                                set(Calendar.YEAR, utcCal.get(Calendar.YEAR))
+                                set(Calendar.MONTH, utcCal.get(Calendar.MONTH))
+                                set(Calendar.DAY_OF_MONTH, utcCal.get(Calendar.DAY_OF_MONTH))
+                            }
+                            onDateChange(localCal.timeInMillis)
+                        }
+                        showDatePicker = false
+                    }
+                ) {
+                    Text("Aceptar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text("Cancelar")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+}
 
 @Composable
 fun CreateVisitDialog(
@@ -23,12 +135,13 @@ fun CreateVisitDialog(
     activeTab: Int,
     customTemplates: List<CustomTemplateData>,
     onDismiss: () -> Unit,
-    onConfirm: (title: String, notes: String, template: String, category: String) -> Unit
+    onConfirm: (title: String, notes: String, template: String, category: String, date: Long) -> Unit
 ) {
     if (!showDialog) return
 
     var visitTitleInput by remember { mutableStateOf("") }
     var visitNotesInput by remember { mutableStateOf("") }
+    var visitDateMillis by remember { mutableStateOf(System.currentTimeMillis()) }
     var selectedVisitTemplate by remember { mutableStateOf("NONE") }
 
     AlertDialog(
@@ -53,6 +166,11 @@ fun CreateVisitDialog(
                     placeholder = { Text("Describe brevemente el estado de la obra...") },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 4
+                )
+
+                VisitDateTimeField(
+                    dateMillis = visitDateMillis,
+                    onDateChange = { visitDateMillis = it }
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -108,7 +226,7 @@ fun CreateVisitDialog(
                 onClick = {
                     if (visitTitleInput.isNotBlank()) {
                         val cat = if (activeTab == 1) "VISIT" else "DOCUMENTATION"
-                        onConfirm(visitTitleInput.trim(), visitNotesInput.trim(), selectedVisitTemplate, cat)
+                        onConfirm(visitTitleInput.trim(), visitNotesInput.trim(), selectedVisitTemplate, cat, visitDateMillis)
                     }
                 },
                 enabled = visitTitleInput.isNotBlank()
@@ -134,6 +252,7 @@ fun EditVisitDialog(
 
     var visitTitleInput by remember(visit) { mutableStateOf(visit.title) }
     var visitNotesInput by remember(visit) { mutableStateOf(visit.notes) }
+    var visitDateMillis by remember(visit) { mutableStateOf(visit.date) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -153,13 +272,23 @@ fun EditVisitDialog(
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 4
                 )
+                VisitDateTimeField(
+                    dateMillis = visitDateMillis,
+                    onDateChange = { visitDateMillis = it }
+                )
             }
         },
         confirmButton = {
             Button(
                 onClick = {
                     if (visitTitleInput.isNotBlank()) {
-                        onConfirm(visit.copy(title = visitTitleInput.trim(), notes = visitNotesInput.trim()))
+                        onConfirm(
+                            visit.copy(
+                                title = visitTitleInput.trim(),
+                                notes = visitNotesInput.trim(),
+                                date = visitDateMillis
+                            )
+                        )
                     }
                 },
                 enabled = visitTitleInput.isNotBlank()

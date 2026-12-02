@@ -30,6 +30,7 @@ class ProjectRepository(
     private val checklistTableAdapter = moshi.adapter(ChecklistTableBlockContent::class.java)
 
     val projectSummaries: Flow<List<ManifestEntry>> = store.projectSummaries
+    val trashedProjects: Flow<List<TrashEntry>> = store.trashedProjects
     val customTemplates: Flow<List<CustomTemplateData>> = store.customTemplates
 
     suspend fun getProjectById(uuid: String): ProjectData? {
@@ -416,5 +417,21 @@ class ProjectRepository(
     suspend fun uploadPdfToCloudMock(pdfFile: File): Boolean = withContext(Dispatchers.IO) {
         kotlinx.coroutines.delay(2000)
         true
+    }
+
+    suspend fun scanFolderForProjects(sourceUri: String? = null): List<DetectedImportProject> {
+        return store.scanFolderForProjects(sourceUri)
+    }
+
+    suspend fun importProjects(sourceUri: String?, projects: List<DetectedImportProject>): Int {
+        return store.importProjects(sourceUri, projects)
+    }
+
+    suspend fun restoreFromTrash(uuid: String): Boolean {
+        return store.restoreFromTrash(uuid)
+    }
+
+    suspend fun permanentlyDeleteFromTrash(uuid: String) {
+        store.permanentlyDeleteFromTrash(uuid)
     }
 }

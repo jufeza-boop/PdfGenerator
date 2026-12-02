@@ -101,6 +101,21 @@ data class ManifestEntry(
     val updatedAt: Long
 )
 
+@JsonClass(generateAdapter = true)
+data class TrashEntry(
+    val uuid: String,
+    val name: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long
+)
+
+@JsonClass(generateAdapter = true)
+data class TrashData(
+    val version: Int = 1,
+    val projects: List<TrashEntry> = emptyList()
+)
+
 // Legacy compatibility for Enums used in UI
 enum class BlockType {
     TEXT, IMAGE, SIGNATURE, TITLE, FOOTER, TABLE, CHECKLIST, CHECKLIST_TABLE
@@ -134,4 +149,14 @@ data class BlockSyncEntity(
     val content: String,
     val sequence: Int,
     val isHalfWidth: Boolean = false
+)
+
+/**
+ * Representa un proyecto detectado al escanear una carpeta para importación (estilo Eclipse).
+ */
+data class DetectedImportProject(
+    val folderPath: String,
+    val project: ProjectData,
+    val alreadyExistsInWorkspace: Boolean,
+    val isFromCurrentWorkspace: Boolean
 )

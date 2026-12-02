@@ -96,7 +96,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "Seguimiento Obras"
-            packageVersion = "1.0.4"
+            packageVersion = "1.0.5"
             
             windows {
                 iconFile.set(project.file("src/desktopMain/resources/icon.ico"))
