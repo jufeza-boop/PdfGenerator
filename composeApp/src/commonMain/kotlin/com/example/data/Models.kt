@@ -2,6 +2,7 @@ package com.example.data
 
 import androidx.compose.ui.geometry.Offset
 import com.squareup.moshi.JsonClass
+import java.util.Locale
 
 sealed class SyncState {
     object Idle : SyncState()
@@ -54,8 +55,53 @@ data class ProjectData(
     val showHeaderBox: Boolean = true,
     val showHeaderTitle: Boolean = true,
     val visits: List<VisitData> = emptyList(),
-    val blocks: List<BlockData> = emptyList()
+    val blocks: List<BlockData> = emptyList(),
+    val visitSortField: String = VisitSortField.DATE.name,
+    val visitSortAscending: Boolean = true
 )
+
+enum class VisitSortField {
+    DATE,
+    NAME
+}
+
+/**
+ * Ordena una lista de visitas según el criterio y sentido configurados,
+ * usando desempate determinista para mantener coherencia entre UI, JSON y PDF.
+ */
+fun List<VisitData>.sortedByConfig(sortFieldName: String, ascending: Boolean): List<VisitData> {
+    val field = VisitSortField.entries.find { it.name == sortFieldName } ?: VisitSortField.DATE
+    val comparator = when (field) {
+        VisitSortField.DATE -> if (ascending) {
+            compareBy<VisitData> { it.date }
+                .thenBy { it.title.lowercase(Locale.getDefault()) }
+                .thenBy { it.uuid }
+        } else {
+            compareByDescending<VisitData> { it.date }
+                .thenByDescending { it.title.lowercase(Locale.getDefault()) }
+                .thenBy { it.uuid }
+        }
+        VisitSortField.NAME -> if (ascending) {
+            compareBy<VisitData> { it.title.lowercase(Locale.getDefault()) }
+                .thenBy { it.date }
+                .thenBy { it.uuid }
+        } else {
+            compareByDescending<VisitData> { it.title.lowercase(Locale.getDefault()) }
+                .thenByDescending { it.date }
+                .thenBy { it.uuid }
+        }
+    }
+    return sortedWith(comparator)
+}
+
+/**
+ * Devuelve las visitas del proyecto ordenadas según la configuración guardada,
+ * opcionalmente filtradas por categoría ("VISIT" o "DOCUMENTATION").
+ */
+fun ProjectData.sortedVisits(category: String? = null): List<VisitData> {
+    val filtered = if (category == null) visits else visits.filter { it.category == category }
+    return filtered.sortedByConfig(visitSortField, visitSortAscending)
+}
 
 @JsonClass(generateAdapter = true)
 data class VisitData(

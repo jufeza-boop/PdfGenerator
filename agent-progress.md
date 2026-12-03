@@ -107,3 +107,19 @@
 - Commits: Pendiente de commit por el usuario.
 - Riesgos conocidos: Ninguno.
 - Siguiente mejor acción: Validar visualmente en Desktop/Android el flujo de importación y papelera de reciclaje, y realizar commit.
+
+### Sesión 007
+
+- Fecha: 2026-12-03
+- Objetivo: Persistir el orden seleccionado de las visitas en el proyecto y respetarlo al exportar/imprimir en PDF.
+- Completado:
+  - **Modelo y ordenación compartida (`Models.kt`):** Añadido `VisitSortField` (`DATE`, `NAME`), campos retrocompatibles `visitSortField` y `visitSortAscending` en `ProjectData`, y helpers compartidos `sortedByConfig()` y `ProjectData.sortedVisits()` con desempate determinista.
+  - **Motor PDF (`PdfLayoutEngine.kt`):** Reemplazado el orden fijo `project.visits.sortedBy { it.date }` en `PdfExportMode.FULL_REPORT` por `project.sortedVisits()`.
+  - **Persistencia y sincronización (`ProjectRepository.kt`, `ProjectViewModel.kt`):** Añadido `updateVisitSortOrder()` protegido con `Mutex` (`projectUpdateMutex`) para evitar condiciones de carrera con `saveAllBlocks`, manteniendo las visitas ordenadas al insertar/actualizar visitas y sin descartar cambios de `_draftBlocks`.
+  - **UI (`EditorVisitsTab.kt`, `EditorScreen.kt`, `ProjectApp.kt`):** Conectada la barra de ordenación al estado persistido del proyecto, añadido indicador `"Orden guardado"`, y añadido `key(visit.uuid)` en el listado de visitas para evitar mezcla de estado `expanded` al reordenar.
+  - **Tests (`VisitSortPersistenceTest.kt`):** Añadidas 4 pruebas unitarias cubriendo criterios de ordenación, persistencia/recarga en `JsonProjectStore`, retrocompatibilidad de JSON legacy y orden de cabeceras de visita en `PdfLayoutEngine.layoutPdf`.
+- Verificación ejecutada: `.\check_sanity.ps1` pasó 100% en VERDE (Linter: 116.9 s, Build dual: 65.9 s, Pruebas unitarias: 20.9 s; total 203.7 s; 10/10 tests en verde, 0 fallos, 0 omitidos).
+- Evidencia registrada: Actualizados `feature_list.json` (`feat-persist-visit-sort-order` en `passing`), `README.md` y `ARQUITECTURA.md`.
+- Commits: Pendiente de commit por el usuario.
+- Riesgos conocidos: Ninguno.
+- Siguiente mejor acción: Probar visualmente el guardado de orden y exportación PDF en Desktop/Android y realizar commit.

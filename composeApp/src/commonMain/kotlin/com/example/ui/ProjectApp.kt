@@ -242,6 +242,7 @@ fun ProjectApp(
                             onAddVisit = { title, notes, templateType, category, date -> viewModel.createVisit(title, notes, templateType, date, category) },
                             onDeleteVisit = { visit -> viewModel.deleteVisit(visit) },
                             onUpdateVisit = { visit -> viewModel.updateVisit(visit) },
+                            onChangeVisitSortOrder = { field, ascending -> viewModel.updateVisitSortOrder(field, ascending) },
                             onExportSingleVisit = { visitId -> viewModel.exportPdf(exportMode = PdfExportMode.SINGLE_VISIT, singleVisitId = visitId) },
                             onResolvePath = { path -> viewModel.resolveAbsolutePath(path) },
                             onSaveProjectAsTemplate = { name -> viewModel.saveProjectAsTemplate(name) },

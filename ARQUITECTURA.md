@@ -64,10 +64,10 @@
 | Archivo | Capa | Descripción |
 |---|---|---|
 | `data/JsonProjectStore.kt` | Model | Almacenamiento local de proyectos y bloques en formato JSON |
-| `data/Models.kt` | Model | DTOs y modelos de datos |
-| `data/ProjectRepository.kt` | Repository | CRUD de proyectos y bloques, creación de plantillas |
+| `data/Models.kt` | Model | DTOs, modelos de datos y helpers compartidos de ordenación de visitas (`sortedVisits`, `sortedByConfig`) |
+| `data/ProjectRepository.kt` | Repository | CRUD de proyectos y bloques, persistencia de orden de visitas y creación de plantillas |
 | `data/PdfGenerator.kt` | Interface | Contrato para generación de PDF |
-| `data/PdfLayoutEngine.kt` | Core | Motor común de maquetación de PDF |
+| `data/PdfLayoutEngine.kt` | Core | Motor común de maquetación de PDF (respeta el orden guardado de visitas en `FULL_REPORT`) |
 | `data/WorkspaceAccessor.kt` | Interface | Interfaz para acceso genérico al sistema de archivos |
 | `data/WorkspaceManager.kt` | Core | Gestor unificado del espacio de trabajo y archivos |
 | `ui/PlatformUtils.kt` | Interface | Contrato para utilidades de plataforma |

@@ -209,7 +209,7 @@ class PdfLayoutEngine(
             PdfExportMode.FULL_REPORT -> {
                 val list = mutableListOf<BlockData>()
                 list.addAll(project.blocks.filter { it.visitUuid == null }.sortedBy { it.sequence })
-                project.visits.sortedBy { it.date }.forEach { v ->
+                project.sortedVisits().forEach { v ->
                     val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                     val prefix = if (v.category == "DOCUMENTATION") "CONTROL/DOC" else "VISITA"
                     list.add(BlockData(uuid = "temp_title_${v.uuid}", type = BlockType.TITLE.name, content = "$prefix: ${v.title.uppercase(Locale.getDefault())} (${sdf.format(Date(v.date))})", sequence = -1))

@@ -90,6 +90,19 @@
         "expected_result": "Pipeline en VERDE con linter, build y tests unitarios en código 0."
       },
       "evidence": "Implementado en EditorVisitsTab.kt, EditorVisitDialogs.kt, EditorScreen.kt y ProjectApp.kt. check_sanity.ps1 pasó 100% en verde (155.1s)."
+    },
+    {
+      "id": "feat-persist-visit-sort-order",
+      "priority": 7,
+      "area": "visitas",
+      "title": "Persistencia del orden de visitas e impresión PDF en ese orden",
+      "user_visible_behavior": "El orden seleccionado para las visitas (Fecha o Nombre, Ascendente o Descendente) se guarda en el proyecto (project_data.json) y se respeta al exportar el informe completo a PDF.",
+      "status": "passing",
+      "verification": {
+        "command": ".\\check_sanity.ps1",
+        "expected_result": "Pipeline en VERDE con linter, build y tests unitarios de persistencia y layout PDF en código 0."
+      },
+      "evidence": "Implementado en Models.kt, PdfLayoutEngine.kt, ProjectRepository.kt, ProjectViewModel.kt, EditorVisitsTab.kt, EditorScreen.kt, ProjectApp.kt y VisitSortPersistenceTest.kt. check_sanity.ps1 pasó 100% en verde (203.7s; 10/10 tests unitarios sin omitidos)."
     }
   ]
 }

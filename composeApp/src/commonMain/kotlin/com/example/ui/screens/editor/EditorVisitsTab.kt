@@ -25,20 +25,18 @@ import androidx.compose.ui.unit.sp
 import com.example.data.BlockData
 import com.example.data.ProjectData
 import com.example.data.VisitData
+import com.example.data.VisitSortField
+import com.example.data.sortedVisits
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-enum class VisitSortField {
-    DATE,
-    NAME
-}
 
 @Composable
 fun EditorVisitsTab(
     project: ProjectData,
     blocks: List<BlockData>,
     activeTab: Int,
+    onChangeVisitSortOrder: (VisitSortField, Boolean) -> Unit,
     onOpenCreateVisitDialog: () -> Unit,
     onEditVisit: (VisitData) -> Unit,
     onDeleteVisitConfirm: (VisitData) -> Unit,
@@ -53,18 +51,12 @@ fun EditorVisitsTab(
     renderSingleBlock: @Composable (BlockData) -> Unit
 ) {
     val currentCategory = if (activeTab == 1) "VISIT" else "DOCUMENTATION"
-    var sortField by remember { mutableStateOf(VisitSortField.DATE) }
-    var sortAscending by remember { mutableStateOf(true) }
-    val filteredVisits = remember(project.visits, currentCategory, sortField, sortAscending) {
-        val byCategory = project.visits.filter { it.category == currentCategory }
-        when (sortField) {
-            VisitSortField.DATE -> if (sortAscending) byCategory.sortedBy { it.date } else byCategory.sortedByDescending { it.date }
-            VisitSortField.NAME -> if (sortAscending) {
-                byCategory.sortedBy { it.title.lowercase(Locale.getDefault()) }
-            } else {
-                byCategory.sortedByDescending { it.title.lowercase(Locale.getDefault()) }
-            }
-        }
+    val sortField = remember(project.visitSortField) {
+        VisitSortField.entries.find { it.name == project.visitSortField } ?: VisitSortField.DATE
+    }
+    val sortAscending = project.visitSortAscending
+    val filteredVisits = remember(project.visits, project.visitSortField, project.visitSortAscending, currentCategory) {
+        project.sortedVisits(currentCategory)
     }
     val buttonText = if (activeTab == 1) "Añadir Nueva Visita" else "Añadir Nuevo Control"
     val emptyTextTitle = if (activeTab == 1) "Aún no hay visitas registradas" else "Aún no hay controles registrados"
@@ -109,8 +101,8 @@ fun EditorVisitsTab(
                     FilterChip(
                         selected = sortField == VisitSortField.DATE,
                         onClick = {
-                            if (sortField == VisitSortField.DATE) sortAscending = !sortAscending
-                            else sortField = VisitSortField.DATE
+                            val newAscending = if (sortField == VisitSortField.DATE) !sortAscending else sortAscending
+                            onChangeVisitSortOrder(VisitSortField.DATE, newAscending)
                         },
                         label = { Text("Fecha", fontSize = 12.sp) },
                         leadingIcon = if (sortField == VisitSortField.DATE) {
@@ -120,8 +112,8 @@ fun EditorVisitsTab(
                     FilterChip(
                         selected = sortField == VisitSortField.NAME,
                         onClick = {
-                            if (sortField == VisitSortField.NAME) sortAscending = !sortAscending
-                            else sortField = VisitSortField.NAME
+                            val newAscending = if (sortField == VisitSortField.NAME) !sortAscending else sortAscending
+                            onChangeVisitSortOrder(VisitSortField.NAME, newAscending)
                         },
                         label = { Text("Nombre", fontSize = 12.sp) },
                         leadingIcon = if (sortField == VisitSortField.NAME) {
@@ -129,9 +121,25 @@ fun EditorVisitsTab(
                         } else null
                     )
                     AssistChip(
-                        onClick = { sortAscending = !sortAscending },
+                        onClick = { onChangeVisitSortOrder(sortField, !sortAscending) },
                         label = { Text(if (sortAscending) "↑ Ascendente" else "↓ Descendente", fontSize = 12.sp) }
                     )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircleOutline,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "Orden guardado",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
 
@@ -172,7 +180,8 @@ fun EditorVisitsTab(
                 }
             } else {
                 filteredVisits.forEach { visit ->
-                    val visitBlocks = remember(blocks) {
+                    key(visit.uuid) {
+                    val visitBlocks = remember(blocks, visit.uuid) {
                         blocks.filter { it.visitUuid == visit.uuid }.sortedBy { it.sequence }
                     }
                     val formattedDate = remember(visit.date) {
@@ -369,6 +378,7 @@ fun EditorVisitsTab(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

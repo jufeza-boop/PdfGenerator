@@ -519,6 +519,27 @@ class ProjectViewModel(
         }
     }
 
+    /**
+     * Actualiza y persiste el criterio de ordenación de visitas del proyecto activo.
+     * Mantiene intacto el borrador de bloques en curso para no descartar cambios sin guardar.
+     */
+    fun updateVisitSortOrder(sortField: VisitSortField, ascending: Boolean) {
+        val project = _selectedProject.value ?: return
+        val sortedVisits = project.visits.sortedByConfig(sortField.name, ascending)
+        val updated = project.copy(
+            visits = sortedVisits,
+            visitSortField = sortField.name,
+            visitSortAscending = ascending,
+            updatedAt = System.currentTimeMillis()
+        )
+        _selectedProject.value = updated
+        if (!project.uuid.startsWith("template_")) {
+            viewModelScope.launch {
+                repository.updateVisitSortOrder(project.uuid, sortField, ascending)
+            }
+        }
+    }
+
     fun exportPdf(exportMode: PdfExportMode = PdfExportMode.FULL_REPORT, singleVisitId: String? = null) {
         val project = selectedProject.value ?: return
         val currentDraft = _draftBlocks.value

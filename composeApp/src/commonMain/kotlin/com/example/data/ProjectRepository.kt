@@ -3,6 +3,8 @@ package com.example.data
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -24,6 +26,7 @@ class ProjectRepository(
     val workspaceManager: WorkspaceManager,
     private val pdfGenerator: PdfGenerator
 ) {
+    private val projectUpdateMutex = Mutex()
     private val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()
     private val tableAdapter = moshi.adapter(TableBlockContent::class.java)
     private val checklistAdapter = moshi.adapter(ChecklistBlockContent::class.java)
@@ -38,24 +41,53 @@ class ProjectRepository(
     }
 
     suspend fun insertVisit(projectId: String, visit: VisitData) = withContext(Dispatchers.IO) {
-        store.getProject(projectId)?.let { proj ->
-            val updated = proj.copy(visits = proj.visits + visit, updatedAt = System.currentTimeMillis())
-            store.saveProject(updated)
+        projectUpdateMutex.withLock {
+            store.getProject(projectId)?.let { proj ->
+                val sortedVisits = (proj.visits + visit).sortedByConfig(proj.visitSortField, proj.visitSortAscending)
+                val updated = proj.copy(visits = sortedVisits, updatedAt = System.currentTimeMillis())
+                store.saveProject(updated)
+            }
         }
     }
 
     suspend fun updateVisit(projectId: String, visit: VisitData) = withContext(Dispatchers.IO) {
-        store.getProject(projectId)?.let { proj ->
-            val updatedVisits = proj.visits.map { if (it.uuid == visit.uuid) visit else it }
-            store.saveProject(proj.copy(visits = updatedVisits, updatedAt = System.currentTimeMillis()))
+        projectUpdateMutex.withLock {
+            store.getProject(projectId)?.let { proj ->
+                val updatedVisits = proj.visits
+                    .map { if (it.uuid == visit.uuid) visit else it }
+                    .sortedByConfig(proj.visitSortField, proj.visitSortAscending)
+                store.saveProject(proj.copy(visits = updatedVisits, updatedAt = System.currentTimeMillis()))
+            }
+        }
+    }
+
+    suspend fun updateVisitSortOrder(
+        projectId: String,
+        sortField: VisitSortField,
+        ascending: Boolean
+    ) = withContext(Dispatchers.IO) {
+        projectUpdateMutex.withLock {
+            store.getProject(projectId)?.let { proj ->
+                val sortedVisits = proj.visits.sortedByConfig(sortField.name, ascending)
+                store.saveProject(
+                    proj.copy(
+                        visits = sortedVisits,
+                        visitSortField = sortField.name,
+                        visitSortAscending = ascending,
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+            }
         }
     }
 
     suspend fun deleteVisit(projectId: String, visitUuid: String) = withContext(Dispatchers.IO) {
-        store.getProject(projectId)?.let { proj ->
-            val updatedVisits = proj.visits.filter { it.uuid != visitUuid }
-            val updatedBlocks = proj.blocks.filter { it.visitUuid != visitUuid }
-            store.saveProject(proj.copy(visits = updatedVisits, blocks = updatedBlocks, updatedAt = System.currentTimeMillis()))
+        projectUpdateMutex.withLock {
+            store.getProject(projectId)?.let { proj ->
+                val updatedVisits = proj.visits.filter { it.uuid != visitUuid }
+                val updatedBlocks = proj.blocks.filter { it.visitUuid != visitUuid }
+                store.saveProject(proj.copy(visits = updatedVisits, blocks = updatedBlocks, updatedAt = System.currentTimeMillis()))
+            }
         }
     }
 
@@ -227,7 +259,7 @@ class ProjectRepository(
         }
         
         val updated = proj.copy(
-            visits = proj.visits + visit,
+            visits = (proj.visits + visit).sortedByConfig(proj.visitSortField, proj.visitSortAscending),
             blocks = proj.blocks + blocksToInsert,
             updatedAt = System.currentTimeMillis()
         )
@@ -251,7 +283,9 @@ class ProjectRepository(
     }
 
     suspend fun updateProject(project: ProjectData) = withContext(Dispatchers.IO) {
-        store.saveProject(project.copy(updatedAt = System.currentTimeMillis()))
+        projectUpdateMutex.withLock {
+            store.saveProject(project.copy(updatedAt = System.currentTimeMillis()))
+        }
     }
 
     suspend fun deleteProject(project: ProjectData) = withContext(Dispatchers.IO) {
@@ -270,29 +304,31 @@ class ProjectRepository(
      * Esto previene pérdida de datos por escrituras parciales concurrentes.
      */
     suspend fun saveAllBlocks(projectId: String, newBlocks: List<BlockData>) = withContext(Dispatchers.IO) {
-        store.getProject(projectId)?.let { proj ->
-            // Detectar bloques eliminados para limpiar archivos huérfanos
-            val newBlockIds = newBlocks.map { it.uuid }.toSet()
-            val deletedBlocks = proj.blocks.filter { it.uuid !in newBlockIds }
-            
-            // Verificar si otros bloques siguen referenciando el mismo archivo antes de borrarlo
-            val activeFilePaths = newBlocks
-                .filter { it.type == BlockType.IMAGE.name || it.type == BlockType.SIGNATURE.name }
-                .map { it.content.split("|")[0] }
-                .toSet()
-            
-            for (del in deletedBlocks) {
-                if (del.type == BlockType.IMAGE.name || del.type == BlockType.SIGNATURE.name) {
-                    val relPath = del.content.split("|")[0]
-                    // Solo borrar si ningún otro bloque activo referencia este archivo
-                    if (relPath !in activeFilePaths) {
-                        workspaceManager.getAccessor()?.delete("$projectId/$relPath")
+        projectUpdateMutex.withLock {
+            store.getProject(projectId)?.let { proj ->
+                // Detectar bloques eliminados para limpiar archivos huérfanos
+                val newBlockIds = newBlocks.map { it.uuid }.toSet()
+                val deletedBlocks = proj.blocks.filter { it.uuid !in newBlockIds }
+
+                // Verificar si otros bloques siguen referenciando el mismo archivo antes de borrarlo
+                val activeFilePaths = newBlocks
+                    .filter { it.type == BlockType.IMAGE.name || it.type == BlockType.SIGNATURE.name }
+                    .map { it.content.split("|")[0] }
+                    .toSet()
+
+                for (del in deletedBlocks) {
+                    if (del.type == BlockType.IMAGE.name || del.type == BlockType.SIGNATURE.name) {
+                        val relPath = del.content.split("|")[0]
+                        // Solo borrar si ningún otro bloque activo referencia este archivo
+                        if (relPath !in activeFilePaths) {
+                            workspaceManager.getAccessor()?.delete("$projectId/$relPath")
+                        }
                     }
                 }
+
+                // Escritura atómica: un solo saveProject con todos los bloques actualizados
+                store.saveProject(proj.copy(blocks = newBlocks, updatedAt = System.currentTimeMillis()))
             }
-            
-            // Escritura atómica: un solo saveProject con todos los bloques actualizados
-            store.saveProject(proj.copy(blocks = newBlocks, updatedAt = System.currentTimeMillis()))
         }
     }
 

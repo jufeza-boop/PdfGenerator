@@ -5,7 +5,7 @@ Aplicación multiplataforma (Android/Windows) para la gestión de visitas a obra
 ## 🚀 Características Implementadas
 
 *   **Gestión Multi-Proyecto**: Creación y persistencia local de proyectos de construcción con metadatos personalizados (empresa, cargo, título del informe).
-*   **Sistema de Visitas**: Registro cronológico de visitas por proyecto, incluyendo notas de reunión e incidencias, con ordenación ascendente o descendente por fecha o nombre y edición de fecha/hora tanto al crear como al editar.
+*   **Sistema de Visitas**: Registro cronológico de visitas por proyecto, incluyendo notas de reunión e incidencias, con ordenación ascendente o descendente por fecha o nombre **persistida por proyecto** (se guarda automáticamente en `project_data.json` y se respeta al imprimir el informe completo en PDF) y edición de fecha/hora tanto al crear como al editar.
 *   **Editor de Bloques Dinámico**: Sistema de construcción de informes mediante bloques modulares con formularios visuales:
     *   **Texto**: Campos de texto libre con soporte multi-línea.
     *   **Títulos y Pies de página**: Estructuración visual de secciones.
